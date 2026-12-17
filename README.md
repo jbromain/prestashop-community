@@ -26,6 +26,18 @@ Cette version communautaire contient SEULEMENT le projet Open Source, incluant l
 - Décompressez l'archive et placez son contenu sur votre serveur web
 - Naviguez à cet emplacement via votre navigateur; l'installeur PrestaShop va démarrer et vous guider pour effectuer l'installation.
 
+## Construire une version soi-même
+
+Le script `build.sh` construit une version à partir des sources officielles, sans attendre sa publication ici. Il clone le dépôt PrestaShop (ou le met à jour), se place sur le tag demandé et lance l'outil de release officiel (`tools/build/CreateRelease.php`).
+
+```bash
+./build.sh 9.2.1
+```
+
+L'archive et son fichier de checksums arrivent dans `releases/9.2.1/`. Prérequis : git, PHP 8.1+ avec l'extension zip, Composer, Node 20 (Node 16 pour PrestaShop 8), npm, make et zip.
+
+L'option `--publish` crée en plus la release correspondante sur ce dépôt (avec [gh](https://cli.github.com/), droits d'écriture requis). Le workflow GitHub Actions « Build release » tourne chaque jour : il construit et publie automatiquement les versions PrestaShop sorties ces 30 derniers jours qui manquent ici. On peut aussi le lancer à la main depuis l'onglet Actions, pour un tag donné, avec ou sans publication.
+
 Ce dépôt est géré et maintenu par Jean-Baptiste Romain, développeur PrestaShop: https://www.realdev.fr
 
 
@@ -53,5 +65,17 @@ This community version contains ONLY the Open Source project, including the clas
 - Download the desired version (ZIP) on the right, under Releases
 - Unzip the file and place its content on your web server
 - Navigate to this location from your browser; the PrestaShop installer will start and guide you through the installation.
+
+## Build a release yourself
+
+The `build.sh` script builds a release from the official sources, without waiting for it to be published here. It clones the PrestaShop repository (or updates it), checks out the requested tag and runs the official release tool (`tools/build/CreateRelease.php`).
+
+```bash
+./build.sh 9.2.1
+```
+
+The archive and its checksum file land in `releases/9.2.1/`. Requirements: git, PHP 8.1+ with the zip extension, Composer, Node 20 (Node 16 for PrestaShop 8), npm, make and zip.
+
+The `--publish` option also creates the matching release on this repository (with [gh](https://cli.github.com/), write access required). The "Build release" GitHub Actions workflow runs every day: it builds and publishes the PrestaShop releases of the last 30 days that are missing here. It can also be run by hand from the Actions tab, for a given tag, with or without publishing.
 
 This repository is managed and maintained by Jean-Baptiste Romain, PrestaShop developer: https://www.realdev.fr
