@@ -26,6 +26,18 @@ La edición Community publicada en este repositorio contiene **únicamente** el 
 2. Descomprima el archivo y suba su contenido a su servidor web.
 3. Acceda al directorio de instalación desde un navegador. El instalador de PrestaShop se iniciará y le guiará durante el proceso de configuración.
 
+## Compilar una versión por tu cuenta
+
+El script `build.sh` compila una versión a partir de las fuentes oficiales, sin esperar a que se publique aquí. Clona el repositorio de PrestaShop (o lo actualiza), se sitúa en la etiqueta solicitada y ejecuta la herramienta oficial de release (`tools/build/CreateRelease.php`).
+
+```bash
+./build.sh 9.2.1
+```
+
+El archivo y su fichero de checksums se generan en `releases/9.2.1/`. Requisitos: git, PHP 8.1+ con la extensión zip, Composer, Node 20 (Node 16 para PrestaShop 8), npm, make y zip.
+
+La opción `--publish` crea además la release correspondiente en este repositorio (con [gh](https://cli.github.com/), se requieren permisos de escritura). El workflow de GitHub Actions «Build release» se ejecuta cada día: compila y publica las versiones de PrestaShop de los últimos 30 días que faltan aquí. También se puede lanzar a mano desde la pestaña Actions, para una etiqueta concreta, con o sin publicación.
+
 ## Mantenedor
 
 Este repositorio está mantenido por **Jean-Baptiste Romain**, desarrollador de PrestaShop — [realdev.fr](https://www.realdev.fr).

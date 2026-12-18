@@ -1,0 +1,107 @@
+name: Build release
+
+on:
+  schedule:
+    # Every day: publishes the PrestaShop releases that are not here yet.
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'PrestaShop tag to build (e.g. 9.2.1). Empty: every recent upstream release missing here'
+        required: false
+      publish:
+        description: 'Publish the build as a release of this repository'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-release
+
+env:
+  UPSTREAM_REPOSITORY: PrestaShop/PrestaShop
+  # Upstream releases older than this are ignored: the versions that were
+  # deliberately not published here (e.g. 9.1.0-rc.1) are not backfilled.
+  WINDOW_DAYS: 30
+  MIN_MAJOR: 9
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      tags: ${{ steps.detect.outputs.tags }}
+      publish: ${{ steps.detect.outputs.publish }}
+    steps:
+      - id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            publish=true
+          else
+            publish="$INPUT_PUBLISH"
+          fi
+
+          if [ -n "$INPUT_TAG" ]; then
+            tags="$INPUT_TAG"
+          else
+            since="$(date -u -d "-${WINDOW_DAYS} days" +%Y-%m-%dT%H:%M:%SZ)"
+            existing="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName')"
+            tags="$(
+              gh release list --repo "$UPSTREAM_REPOSITORY" --limit 100 --exclude-drafts \
+                --json tagName,publishedAt \
+                --jq ".[] | select(.publishedAt >= \"$since\") | select((.tagName | split(\".\")[0] | tonumber) >= $MIN_MAJOR) | .tagName" \
+                | grep -Fxv -f <(printf '%s\n' "$existing") || true
+            )"
+          fi
+
+          echo "Tags to build: ${tags:-none} (publish: $publish)"
+          echo "tags=$(printf '%s\n' "$tags" | jq -Rnc '[inputs | select(length > 0)]')" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: detect
+    if: needs.detect.outputs.tags != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      # One at a time, so that each release sees the previous one when
+      # deciding whether it is the Latest.
+      max-parallel: 1
+      matrix:
+        tag: ${{ fromJSON(needs.detect.outputs.tags) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: mbstring, intl, gd, xml, dom, json, fileinfo, curl, zip, iconv
+          tools: composer
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ startsWith(matrix.tag, '8.') && '16' || '20' }}
+
+      - name: Build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ matrix.tag }}
+          PUBLISH: ${{ needs.detect.outputs.publish }}
+        run: |
+          options=()
+          if [ "$PUBLISH" = true ]; then
+            options+=(--publish --repo "$GITHUB_REPOSITORY")
+          fi
+          ./build.sh "$TAG" "${options[@]}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: prestashop-${{ matrix.tag }}
+          path: |
+            releases/${{ matrix.tag }}/prestashop_*.zip
+            releases/${{ matrix.tag }}/prestashop_*.xml

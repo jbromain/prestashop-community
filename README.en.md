@@ -26,6 +26,18 @@ The Community Edition published in this repository contains **only** the open-so
 2. Extract the archive and upload its contents to your web server.
 3. Open the installation directory in a web browser. The PrestaShop installer will launch and walk you through the setup process.
 
+## Build a release yourself
+
+The `build.sh` script builds a release from the official sources, without waiting for it to be published here. It clones the PrestaShop repository (or updates it), checks out the requested tag and runs the official release tool (`tools/build/CreateRelease.php`).
+
+```bash
+./build.sh 9.2.1
+```
+
+The archive and its checksum file land in `releases/9.2.1/`. Requirements: git, PHP 8.1+ with the zip extension, Composer, Node 20 (Node 16 for PrestaShop 8), npm, make and zip.
+
+The `--publish` option also creates the matching release on this repository (with [gh](https://cli.github.com/), write access required). The "Build release" GitHub Actions workflow runs every day: it builds and publishes the PrestaShop releases of the last 30 days that are missing here. It can also be run by hand from the Actions tab, for a given tag, with or without publishing.
+
 ## Maintainer
 
 This repository is maintained by **Jean-Baptiste Romain**, PrestaShop developer — [realdev.fr](https://www.realdev.fr).
