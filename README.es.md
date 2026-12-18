@@ -10,8 +10,6 @@ Este repositorio aloja las compilaciones comunitarias de PrestaShop, generadas a
 
 Las compilaciones se elaboran manualmente cada vez que se publica oficialmente una nueva versión upstream. Por este motivo, las publicaciones de este repositorio pueden aparecer con un breve retraso respecto al proyecto original.
 
-**Última versión disponible:** 9.2.1 (stable)
-
 ## ¿Qué es PrestaShop Community Edition?
 
 A partir de PrestaShop 9, PrestaShop SA distribuye una única compilación oficial que agrupa el núcleo de código abierto junto con varios módulos propietarios.
