@@ -10,8 +10,6 @@ This repository hosts community builds of PrestaShop, compiled from the upstream
 
 Builds are produced manually whenever a new upstream version is officially released. As a result, releases in this repository may be published with a short delay relative to the upstream project.
 
-**Latest available version:** 9.2.1 (stable)
-
 ## What is the PrestaShop Community Edition?
 
 Starting with PrestaShop 9, PrestaShop SA distributes a single official build that bundles the open-source core together with several proprietary modules.
